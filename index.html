@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thumbnail Archive</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <h1 class="site-title">Thumbnail Archive</h1>
+      <p id="works-count" class="works-count" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <main class="gallery-container">
+    <ul id="gallery-grid" class="gallery-grid" aria-label="動画サムネイル一覧"></ul>
+  </main>
+
+  <footer class="site-footer">
+    <p>Video Thumbnail Gallery</p>
+  </footer>
+
+  <!-- 拡大表示モーダル（ライトボックス） -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div id="lightbox-backdrop" class="lightbox-backdrop"></div>
+
+    <button
+      id="modal-close"
+      class="lightbox-btn lightbox-close"
+      type="button"
+      aria-label="閉じる (Esc)"
+      title="閉じる (Esc)"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <button
+      id="modal-prev"
+      class="lightbox-btn lightbox-nav lightbox-prev"
+      type="button"
+      aria-label="前のサムネイル (←)"
+      title="前のサムネイル (←)"
+    >
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <button
+      id="modal-next"
+      class="lightbox-btn lightbox-nav lightbox-next"
+      type="button"
+      aria-label="次のサムネイル (→)"
+      title="次のサムネイル (→)"
+    >
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <div id="lightbox-dialog" class="lightbox-content">
+      <div class="modal-media-wrap">
+        <img id="modal-image" class="modal-image" src="" alt="">
+        <div id="modal-image-fallback" class="image-fallback" hidden>
+          <span>No Thumbnail</span>
+        </div>
+      </div>
+
+      <div class="modal-info">
+        <div class="modal-meta-row">
+          <div class="modal-text">
+            <div class="modal-date-row">
+              <time id="modal-date" class="modal-date"></time>
+              <span id="modal-counter" class="modal-counter"></span>
+            </div>
+            <h2 id="modal-title" class="modal-title"></h2>
+          </div>
+
+          <a
+            id="modal-watch-btn"
+            class="watch-btn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            <span id="modal-watch-label">動画を見る</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+
+        <p id="modal-memo" class="modal-memo" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="videos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
