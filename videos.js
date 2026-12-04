@@ -44,85 +44,87 @@ const VIDEOS = [
     customImage: "",
     title: "",
     date: "",
-    genres: ["山城", "城郭"],
-    memo: "URLのみを指定したパターンです。サムネイル・タイトル・投稿日をすべてURL先から自動取得します。"
+    genres: ["城郭", "山城","滋賀県"],
+    memo: "【初投稿】（滋賀県彦根市）荒神山に存在する日夏城について、縄張りを用いて解説する。"
   },
   {
     url: "https://youtu.be/vu_qdgSWfmg",
     customImage: "",
     title: "",
     date: "",
-    genres: ["山城"],
-    memo: "自分でアップロードした画像（customImage）を優先しつつ、タイトルと投稿日はニコニコ動画のURL先から自動取得するパターンです。"
+    genres: ["山城","城郭","滋賀県"],
+    memo: "（滋賀県彦根市）石田三成の居城として有名な佐和山城。そこに瓦を探し求めて踏査する。"
   },
   {
     url: "https://youtu.be/DkpJGfAXPFc",
     customImage: "",
     title: "",
     date: "",
-    genres: ["城郭", "歴史"],
-    memo: "短縮URL（youtu.be）からの自動取得テスト。動画IDを自動抽出して高解像度サムネイルとタイトル・投稿日を取得します。"
+    genres: ["城郭", "山城","滋賀県","GIS"],
+    memo: "（滋賀県彦根市）日夏城をCS立体図という視点から捉えなおし、解説する。"
   },
   {
     url: "https://youtu.be/CohRW0gLDIE",
     customImage: "",
     title: "",
     date: "",
-    genres: [],
-    memo: "YouTube動画でも customImage を指定すればローカル画像が最優先で表示され、タイトル・日付だけ自動取得されます。"
+    genres: ["城郭","岐阜県"],
+    memo: "（岐阜県大垣市）大垣城の城下町をぶらぶら歩きながら、水害、街道、外堀などの様々な視点から探索する。"
   },
   {
     url: "https://youtu.be/jmQnnQEUTo0",
     customImage: "",
     title: "",
     date: "",
-    genres: [],
-    memo: "ニコニコ動画のURLのみを指定したパターン。サムネイル・タイトル・投稿日をURL先から自動取得します。"
+    genres: ["城郭","岐阜県","歴史"],
+    memo: "（岐阜県大垣市）大地震、関ケ原の戦い、天守の建築などに至るまで、大垣城の全ての歴史を解説する。"
   },
   {
     url: "https://youtu.be/k4V9hZE2qqA",
     customImage: "",
     title: "",
     date: "",
-    genres: [],
-    memo: "maxresdefault.jpg が存在しない古い動画で、自動的に hqdefault.jpg へフォールバックする確認用です。"
+    genres: ["自転車旅","城郭","滋賀県"],
+    memo: "（滋賀県彦根市・長浜市・高島市・大津市）日本最大の湖「琵琶湖」を自転車で一周しながら、城巡りに挑戦する。"
   },
   {
     url: "https://youtu.be/IpfLG39QMWk",
     customImage: "",
     title: "",
     date: "",
-    genres: [],
-    memo: "URLを指定せず、ローカル画像とタイトル・日付を直接管理するパターンです。「動画を見る」ボタンは非表示になります。"
+    genres: ["城郭","滋賀県"],
+    memo: "（滋賀県彦根市）彦根城に存在する「謎の石材」。これをホラー番組風に紹介する。果たしてあなたはいくつ見つけられるか。"
   },
   {
     url: "https://youtu.be/FKRkGPcgA7E",
     customImage: "",
     title: "",
     date: "",
-    genres: [],
-    memo: "title や date を手動で入力しておくと、URL先の情報より手動入力が優先されます。"
+    genres: ["陶磁器","岡山県"],
+    memo: "（岡山県備前市）"
   },
  {
     url: "https://youtu.be/UGxiGfO3RbI",
     customImage: "",
     title: "",
     date: "",
-    genres: [],
-    memo: "title や date を手動で入力しておくと、URL先の情報より手動入力が優先されます。"
+    genres: ["古墳","奈良県"],
+    memo: "（奈良県）"
   },
   {
     url: "https://youtu.be/3bshHkM8siI",
     customImage: "",
     title: "",
     date: "",
-    memo: "title や date を手動で入力しておくと、URL先の情報より手動入力が優先されます。"
+    genres: ["自然地形","滋賀県"],
+    memo: "(滋賀県多賀町)日本最大の洞窟「河内の風穴」に潜入する。河内の風穴の歴史や地理、周辺洞窟で出土した遺物などを解説する"
   },
   {
     url: "https://youtu.be/2DTBgBJK2YY",
     customImage: "",
     title: "",
     date: "",
-    memo: "title や date を手動で入力しておくと、URL先の情報より手動入力が優先されます。"
+    genres: ["城郭","滋賀県"],
+    memo: "（滋賀県彦根市）"
   }
 ];
