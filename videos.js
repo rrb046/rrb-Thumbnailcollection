@@ -33,6 +33,8 @@ const SITE_CONFIG = {
  * - date        : 投稿日。空欄 "" の場合は URL 先から自動取得します。
  *                 手動で文字を入力した場合は、入力した日付が優先されます。
  * - memo        : 制作メモ（任意。空欄 "" の場合はモーダルに表示されません）
+ * - genres      : ジャンル（配列・任意）。複数指定できます（例: ["山城", "城郭"]）。
+ *                 空配列 [] や項目自体を省略してもエラーにならず正常に表示されます。
  * - id          : （任意）YouTube の動画IDを直接書く場合に使用します。url がある場合は省略可能です。
  */
 
@@ -42,6 +44,7 @@ const VIDEOS = [
     customImage: "",
     title: "",
     date: "",
+    genres: ["山城", "城郭"],
     memo: "URLのみを指定したパターンです。サムネイル・タイトル・投稿日をすべてURL先から自動取得します。"
   },
   {
@@ -49,6 +52,7 @@ const VIDEOS = [
     customImage: "",
     title: "",
     date: "",
+    genres: ["山城"],
     memo: "自分でアップロードした画像（customImage）を優先しつつ、タイトルと投稿日はニコニコ動画のURL先から自動取得するパターンです。"
   },
   {
@@ -56,6 +60,7 @@ const VIDEOS = [
     customImage: "",
     title: "",
     date: "",
+    genres: ["城郭", "歴史"],
     memo: "短縮URL（youtu.be）からの自動取得テスト。動画IDを自動抽出して高解像度サムネイルとタイトル・投稿日を取得します。"
   },
   {
@@ -63,6 +68,7 @@ const VIDEOS = [
     customImage: "",
     title: "",
     date: "",
+    genres: [],
     memo: "YouTube動画でも customImage を指定すればローカル画像が最優先で表示され、タイトル・日付だけ自動取得されます。"
   },
   {
@@ -70,6 +76,7 @@ const VIDEOS = [
     customImage: "",
     title: "",
     date: "",
+    genres: [],
     memo: "ニコニコ動画のURLのみを指定したパターン。サムネイル・タイトル・投稿日をURL先から自動取得します。"
   },
   {
@@ -77,6 +84,7 @@ const VIDEOS = [
     customImage: "",
     title: "",
     date: "",
+    genres: [],
     memo: "maxresdefault.jpg が存在しない古い動画で、自動的に hqdefault.jpg へフォールバックする確認用です。"
   },
   {
@@ -84,6 +92,7 @@ const VIDEOS = [
     customImage: "",
     title: "",
     date: "",
+    genres: [],
     memo: "URLを指定せず、ローカル画像とタイトル・日付を直接管理するパターンです。「動画を見る」ボタンは非表示になります。"
   },
   {
@@ -91,6 +100,7 @@ const VIDEOS = [
     customImage: "",
     title: "",
     date: "",
+    genres: [],
     memo: "title や date を手動で入力しておくと、URL先の情報より手動入力が優先されます。"
   },
  {
@@ -98,6 +108,7 @@ const VIDEOS = [
     customImage: "",
     title: "",
     date: "",
+    genres: [],
     memo: "title や date を手動で入力しておくと、URL先の情報より手動入力が優先されます。"
   },
   {

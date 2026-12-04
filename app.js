@@ -6,6 +6,10 @@
   const CACHE_PREFIX = "thumb_archive_meta_v1:";
 
   const galleryGrid = document.getElementById("gallery-grid");
+  const galleryControls = document.getElementById("gallery-controls");
+  const genreFiltersEl = document.getElementById("genre-filters");
+  const sortButtons = Array.from(document.querySelectorAll(".sort-btn"));
+  const galleryEmpty = document.getElementById("gallery-empty");
   const worksCount = document.getElementById("works-count");
 
   const lightbox = document.getElementById("lightbox");
@@ -19,11 +23,15 @@
   const modalDate = document.getElementById("modal-date");
   const modalCounter = document.getElementById("modal-counter");
   const modalTitle = document.getElementById("modal-title");
+  const modalGenres = document.getElementById("modal-genres");
   const modalMemo = document.getElementById("modal-memo");
   const modalWatchBtn = document.getElementById("modal-watch-btn");
   const modalWatchLabel = document.getElementById("modal-watch-label");
 
-  let currentIndex = -1;
+  let currentStateIndex = -1;
+  let activeGenre = "all";
+  let sortOrder = "newest";
+  let visibleIndices = [];
   let lastFocusedElement = null;
   let touchStartX = 0;
   let touchStartY = 0;
@@ -36,6 +44,49 @@
    */
   function cleanStr(value) {
     return typeof value === "string" ? value.trim() : "";
+  }
+
+  /**
+   * ジャンル配列を安全に正規化する（未設定や文字列でもエラーにしない）
+   */
+  function normalizeGenres(rawGenres) {
+    const source = Array.isArray(rawGenres)
+      ? rawGenres
+      : typeof rawGenres === "string" && rawGenres.trim()
+      ? [rawGenres]
+      : [];
+
+    const seen = new Set();
+    const normalized = [];
+    source.forEach((item) => {
+      const label = cleanStr(item);
+      if (label && !seen.has(label)) {
+        seen.add(label);
+        normalized.push(label);
+      }
+    });
+    return normalized;
+  }
+
+  /**
+   * 日付文字列から比較用UTCタイムスタンプ(ms)を算出する（無効・空欄は null）
+   */
+  function parseDateTimestamp(dateStr) {
+    const text = cleanStr(dateStr);
+    if (!text) return null;
+
+    const ymdMatch = text.match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+    if (ymdMatch) {
+      const y = Number(ymdMatch[1]);
+      const m = Number(ymdMatch[2]);
+      const d = Number(ymdMatch[3]);
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return Date.UTC(y, m - 1, d);
+      }
+    }
+
+    const parsed = Date.parse(text);
+    return Number.isNaN(parsed) ? null : parsed;
   }
 
   /**
@@ -490,7 +541,8 @@
         updatedFromCache = true;
       }
       if (needDate && cached.date) {
-        state.date = cached.date;
+        state.date = formatDateString(cached.date);
+        state.dateTimestamp = parseDateTimestamp(state.date);
         updatedFromCache = true;
       }
       if (needImage && cached.thumbnailUrl) {
@@ -500,7 +552,9 @@
       }
       if (updatedFromCache) {
         refreshCardUI(index, false);
-        if (currentIndex === index && !lightbox.hidden) {
+        if (needDate && state.date) {
+          applyFilterAndSort();
+        } else if (currentStateIndex === index && !lightbox.hidden) {
           updateModalContent(index);
         }
       }
@@ -540,12 +594,16 @@
 
     state.isLoading = false;
 
+    let dateUpdated = false;
+
     // 手動指定がある項目は上書きしない（常に手動指定を優先）
     if (needTitle && !state.title && fetched.title) {
       state.title = fetched.title;
     }
     if (needDate && !state.date && fetched.date) {
-      state.date = fetched.date;
+      state.date = formatDateString(fetched.date);
+      state.dateTimestamp = parseDateTimestamp(state.date);
+      dateUpdated = true;
     }
     if (needImage && !state.thumbnailUrl && fetched.thumbnailUrl) {
       state.thumbnailUrl = fetched.thumbnailUrl;
@@ -559,7 +617,9 @@
     }
 
     refreshCardUI(index, true);
-    if (currentIndex === index && !lightbox.hidden) {
+    if (dateUpdated) {
+      applyFilterAndSort();
+    } else if (currentStateIndex === index && !lightbox.hidden) {
       updateModalContent(index);
     }
   }
@@ -680,20 +740,122 @@
   }
 
   /**
+   * ジャンル絞り込みボタンを生成する
+   */
+  function renderGenreFilters() {
+    const genreSet = new Set();
+    states.forEach((state) => {
+      state.genres.forEach((genre) => genreSet.add(genre));
+    });
+
+    const allOptions = [{ value: "all", label: "すべて" }];
+    genreSet.forEach((genre) => {
+      allOptions.push({ value: genre, label: genre });
+    });
+
+    const fragment = document.createDocumentFragment();
+    allOptions.forEach((option) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-btn";
+      btn.dataset.genre = option.value;
+      btn.textContent = option.label;
+      const isActive = option.value === activeGenre;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+
+      btn.addEventListener("click", () => {
+        if (activeGenre === option.value) return;
+        activeGenre = option.value;
+        updateGenreButtonsUI();
+        applyFilterAndSort();
+      });
+
+      fragment.appendChild(btn);
+    });
+
+    genreFiltersEl.replaceChildren(fragment);
+  }
+
+  function updateGenreButtonsUI() {
+    const buttons = genreFiltersEl.querySelectorAll(".filter-btn");
+    buttons.forEach((btn) => {
+      const isActive = btn.dataset.genre === activeGenre;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+  }
+
+  function updateSortButtonsUI() {
+    sortButtons.forEach((btn) => {
+      const isActive = btn.dataset.sort === sortOrder;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+  }
+
+  /**
+   * 現在のジャンル絞り込みと並び順（新しい順／古い順）を一覧に反映する
+   */
+  function applyFilterAndSort() {
+    const filtered = [];
+    states.forEach((state, index) => {
+      if (activeGenre === "all" || state.genres.includes(activeGenre)) {
+        filtered.push(index);
+      }
+    });
+
+    filtered.sort((a, b) => {
+      const aTime = states[a].dateTimestamp;
+      const bTime = states[b].dateTimestamp;
+
+      if (aTime === null && bTime === null) return a - b;
+      if (aTime === null) return 1;
+      if (bTime === null) return -1;
+      if (aTime === bTime) return a - b;
+
+      return sortOrder === "newest" ? bTime - aTime : aTime - bTime;
+    });
+
+    visibleIndices = filtered;
+
+    if (visibleIndices.length === 0) {
+      galleryGrid.replaceChildren();
+      galleryGrid.hidden = true;
+      galleryEmpty.textContent = "選択したジャンルの動画はありません。";
+      galleryEmpty.hidden = false;
+    } else {
+      galleryEmpty.hidden = true;
+      galleryGrid.hidden = false;
+      const fragment = document.createDocumentFragment();
+      visibleIndices.forEach((idx) => {
+        fragment.appendChild(cardRefs[idx].liEl);
+      });
+      galleryGrid.replaceChildren(fragment);
+    }
+
+    worksCount.textContent =
+      activeGenre === "all"
+        ? `${states.length} Works`
+        : `${visibleIndices.length} / ${states.length} Works`;
+
+    if (currentStateIndex !== -1 && !lightbox.hidden) {
+      updateModalContent(currentStateIndex);
+    }
+  }
+
+  /**
    * 初期状態配列の構築と一覧グリッド描画
    */
   function initGallery() {
-    worksCount.textContent = `${items.length} Works`;
-
     if (items.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "empty-state";
-      empty.textContent = "表示する動画データが videos.js に登録されていません。";
-      galleryGrid.replaceWith(empty);
+      worksCount.textContent = "0 Works";
+      galleryControls.hidden = true;
+      galleryGrid.hidden = true;
+      galleryEmpty.textContent = "表示する動画データが videos.js に登録されていません。";
+      galleryEmpty.hidden = false;
       return;
     }
-
-    const fragment = document.createDocumentFragment();
 
     items.forEach((video, index) => {
       const rawUrl = cleanStr(video.url) || cleanStr(video.customUrl);
@@ -707,9 +869,13 @@
         ? buildYouTubeThumbUrl(source.sourceId, "maxresdefault")
         : "";
 
+      const formattedDate = formatDateString(video.date);
+
       const state = {
         title: cleanStr(video.title),
-        date: formatDateString(video.date),
+        date: formattedDate,
+        dateTimestamp: parseDateTimestamp(formattedDate),
+        genres: normalizeGenres(video.genres),
         thumbnailUrl: initialThumb,
         thumbnailFallbackUrl: "",
         isCustomImage: Boolean(customImage),
@@ -764,9 +930,9 @@
       button.appendChild(frame);
       button.appendChild(meta);
       li.appendChild(button);
-      fragment.appendChild(li);
 
       cardRefs.push({
+        liEl: li,
         buttonEl: button,
         frameEl: frame,
         imgEl: img,
@@ -778,7 +944,9 @@
       refreshCardUI(index, true);
     });
 
-    galleryGrid.appendChild(fragment);
+    renderGenreFilters();
+    updateSortButtonsUI();
+    applyFilterAndSort();
 
     // 不足メタデータがある動画を順次/並列取得
     items.forEach((_, index) => {
@@ -789,11 +957,13 @@
   /**
    * 隣接するサムネイルを先読みしてモーダル切り替えを滑らかにする
    */
-  function preloadAdjacent(index) {
-    if (states.length <= 1) return;
-    const prevIdx = (index - 1 + states.length) % states.length;
-    const nextIdx = (index + 1) % states.length;
-    [prevIdx, nextIdx].forEach((idx) => {
+  function preloadAdjacent(stateIndex) {
+    if (visibleIndices.length <= 1) return;
+    const pos = visibleIndices.indexOf(stateIndex);
+    if (pos === -1) return;
+    const prevStateIdx = visibleIndices[(pos - 1 + visibleIndices.length) % visibleIndices.length];
+    const nextStateIdx = visibleIndices[(pos + 1) % visibleIndices.length];
+    [prevStateIdx, nextStateIdx].forEach((idx) => {
       const thumb = states[idx]?.thumbnailUrl;
       if (thumb) {
         const preloader = new Image();
@@ -805,11 +975,11 @@
   /**
    * モーダルの中身を指定インデックスの動画で更新する
    */
-  function updateModalContent(index) {
-    const state = states[index];
+  function updateModalContent(stateIndex) {
+    const state = states[stateIndex];
     if (!state) return;
 
-    currentIndex = index;
+    currentStateIndex = stateIndex;
 
     applyThumbnailToElement(modalImage, modalImageFallback, modalMediaWrap, state);
 
@@ -832,7 +1002,23 @@
       modalDate.hidden = true;
     }
 
-    modalCounter.textContent = `${index + 1} / ${states.length}`;
+    const pos = visibleIndices.indexOf(stateIndex);
+    modalCounter.textContent = pos !== -1 ? `${pos + 1} / ${visibleIndices.length}` : "";
+
+    if (state.genres.length > 0) {
+      const genreFrag = document.createDocumentFragment();
+      state.genres.forEach((genre) => {
+        const tag = document.createElement("span");
+        tag.className = "modal-genre-tag";
+        tag.textContent = genre;
+        genreFrag.appendChild(tag);
+      });
+      modalGenres.replaceChildren(genreFrag);
+      modalGenres.hidden = false;
+    } else {
+      modalGenres.replaceChildren();
+      modalGenres.hidden = true;
+    }
 
     if (state.memo) {
       modalMemo.textContent = state.memo;
@@ -851,19 +1037,19 @@
       modalWatchBtn.hidden = true;
     }
 
-    const showNav = states.length > 1;
+    const showNav = visibleIndices.length > 1 && pos !== -1;
     modalPrevBtn.hidden = !showNav;
     modalNextBtn.hidden = !showNav;
 
-    preloadAdjacent(index);
+    preloadAdjacent(stateIndex);
   }
 
   /**
    * モーダルを開く
    */
-  function openModal(index) {
+  function openModal(stateIndex) {
     lastFocusedElement = document.activeElement;
-    updateModalContent(index);
+    updateModalContent(stateIndex);
 
     lightbox.hidden = false;
     document.body.classList.add("modal-open");
@@ -887,7 +1073,7 @@
       if (!lightbox.classList.contains("is-visible")) {
         lightbox.hidden = true;
         modalImage.removeAttribute("src");
-        currentIndex = -1;
+        currentStateIndex = -1;
         if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
           lastFocusedElement.focus();
         }
@@ -896,18 +1082,32 @@
   }
 
   function showPrev() {
-    if (states.length <= 1 || currentIndex === -1) return;
-    const prevIndex = (currentIndex - 1 + states.length) % states.length;
-    updateModalContent(prevIndex);
+    if (visibleIndices.length <= 1 || currentStateIndex === -1) return;
+    const pos = visibleIndices.indexOf(currentStateIndex);
+    if (pos === -1) return;
+    const prevPos = (pos - 1 + visibleIndices.length) % visibleIndices.length;
+    updateModalContent(visibleIndices[prevPos]);
   }
 
   function showNext() {
-    if (states.length <= 1 || currentIndex === -1) return;
-    const nextIndex = (currentIndex + 1) % states.length;
-    updateModalContent(nextIndex);
+    if (visibleIndices.length <= 1 || currentStateIndex === -1) return;
+    const pos = visibleIndices.indexOf(currentStateIndex);
+    if (pos === -1) return;
+    const nextPos = (pos + 1) % visibleIndices.length;
+    updateModalContent(visibleIndices[nextPos]);
   }
 
   // Event Listeners
+  sortButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextSort = btn.dataset.sort === "oldest" ? "oldest" : "newest";
+      if (sortOrder === nextSort) return;
+      sortOrder = nextSort;
+      updateSortButtonsUI();
+      applyFilterAndSort();
+    });
+  });
+
   modalCloseBtn.addEventListener("click", closeModal);
   lightboxBackdrop.addEventListener("click", closeModal);
   modalPrevBtn.addEventListener("click", showPrev);

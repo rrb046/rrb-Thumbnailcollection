@@ -15,7 +15,16 @@
   </header>
 
   <main class="gallery-container">
+    <div id="gallery-controls" class="gallery-controls" aria-label="一覧の絞り込みと並び替え">
+      <div id="genre-filters" class="genre-filters" role="group" aria-label="ジャンル絞り込み"></div>
+      <div class="sort-controls" role="group" aria-label="並び替え">
+        <button type="button" class="sort-btn is-active" data-sort="newest" aria-pressed="true">新しい順</button>
+        <button type="button" class="sort-btn" data-sort="oldest" aria-pressed="false">古い順</button>
+      </div>
+    </div>
+
     <ul id="gallery-grid" class="gallery-grid" aria-label="動画サムネイル一覧"></ul>
+    <p id="gallery-empty" class="empty-state" hidden></p>
   </main>
 
   <footer class="site-footer">
@@ -98,6 +107,7 @@
           </a>
         </div>
 
+        <div id="modal-genres" class="modal-genres" hidden></div>
         <p id="modal-memo" class="modal-memo" hidden></p>
       </div>
     </div>
