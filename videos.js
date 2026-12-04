@@ -38,59 +38,80 @@ const SITE_CONFIG = {
 
 const VIDEOS = [
   {
-    url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    url: "https://youtu.be/WP1gSyxQh1A",
     customImage: "",
     title: "",
     date: "",
     memo: "URLのみを指定したパターンです。サムネイル・タイトル・投稿日をすべてURL先から自動取得します。"
   },
   {
-    url: "https://www.nicovideo.jp/watch/sm9",
-    customImage: "images/thumb01.png",
+    url: "https://youtu.be/vu_qdgSWfmg",
+    customImage: "",
     title: "",
     date: "",
     memo: "自分でアップロードした画像（customImage）を優先しつつ、タイトルと投稿日はニコニコ動画のURL先から自動取得するパターンです。"
   },
   {
-    url: "https://youtu.be/LXb3EKWsInQ",
+    url: "https://youtu.be/DkpJGfAXPFc",
     customImage: "",
     title: "",
     date: "",
     memo: "短縮URL（youtu.be）からの自動取得テスト。動画IDを自動抽出して高解像度サムネイルとタイトル・投稿日を取得します。"
   },
   {
-    url: "https://www.youtube.com/watch?v=M7lc1UVf-VE",
-    customImage: "images/thumb02.png",
+    url: "https://youtu.be/CohRW0gLDIE",
+    customImage: "",
     title: "",
     date: "",
     memo: "YouTube動画でも customImage を指定すればローカル画像が最優先で表示され、タイトル・日付だけ自動取得されます。"
   },
   {
-    url: "https://www.nicovideo.jp/watch/sm1097445",
+    url: "https://youtu.be/jmQnnQEUTo0",
     customImage: "",
     title: "",
     date: "",
     memo: "ニコニコ動画のURLのみを指定したパターン。サムネイル・タイトル・投稿日をURL先から自動取得します。"
   },
   {
-    url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+    url: "https://youtu.be/k4V9hZE2qqA",
     customImage: "",
     title: "",
     date: "",
     memo: "maxresdefault.jpg が存在しない古い動画で、自動的に hqdefault.jpg へフォールバックする確認用です。"
   },
   {
-    url: "",
-    customImage: "images/thumb03.png",
-    title: "自作シェーダー入門 — リアルタイム水面表現",
-    date: "2025.05.03",
+    url: "https://youtu.be/IpfLG39QMWk",
+    customImage: "",
+    title: "",
+    date: "",
     memo: "URLを指定せず、ローカル画像とタイトル・日付を直接管理するパターンです。「動画を見る」ボタンは非表示になります。"
   },
   {
-    url: "https://www.youtube.com/watch?v=EngW7tLk6R8",
+    url: "https://youtu.be/FKRkGPcgA7E",
     customImage: "",
-    title: "ティザー映像（手動タイトル上書き例）",
-    date: "2025.03.12",
+    title: "",
+    date: "",
+    memo: "title や date を手動で入力しておくと、URL先の情報より手動入力が優先されます。"
+  },
+ {
+    url: "https://youtu.be/UGxiGfO3RbI",
+    customImage: "",
+    title: "",
+    date: "",
+    memo: "title や date を手動で入力しておくと、URL先の情報より手動入力が優先されます。"
+  },
+  {
+    url: "https://youtu.be/3bshHkM8siI",
+    customImage: "",
+    title: "",
+    date: "",
+    memo: "title や date を手動で入力しておくと、URL先の情報より手動入力が優先されます。"
+  },
+  {
+    url: "https://youtu.be/2DTBgBJK2YY",
+    customImage: "",
+    title: "",
+    date: "",
     memo: "title や date を手動で入力しておくと、URL先の情報より手動入力が優先されます。"
   }
 ];
